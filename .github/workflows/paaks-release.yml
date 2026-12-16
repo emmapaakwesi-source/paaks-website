@@ -1,0 +1,35 @@
+name: PAAKS website release checks
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      NEXT_PUBLIC_GA_MEASUREMENT_ID: G-LHG0RWV5QK
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build:release
+      - name: Check production tracking configuration
+        run: |
+          test -s out/index.html
+          grep -rFq "$NEXT_PUBLIC_GA_MEASUREMENT_ID" out/_next/static
+          grep -rFq "paaks-analytics-consent-v1" out/_next/static
+      - uses: actions/upload-artifact@v4
+        with:
+          name: paaks-release
+          path: out/
+          if-no-files-found: error
+          retention-days: 5
