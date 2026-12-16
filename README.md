@@ -24,3 +24,15 @@ Application response headers require hosting-level verification/configuration; m
 
 Source mirror: https://github.com/emmapaakwesi-source/paaks-website
 `.openai/hosting.json` retains the Sites identity. Never commit credentials.
+
+## Free website traffic analytics (optional)
+
+Google Analytics 4 (GA4) is an optional no-cost reporting option for site visits and engagement. The static site does **not** need a paid tracking plugin. To activate:
+
+1. In Google's free Analytics service, create or select a GA4 property and a **Web** data stream for `https://paakspurifiedwater.com`.
+2. Copy the stream's **Measurement ID** (format `G-XXXXXXXXXX`). It is not a password and must not be confused with the GA4 numeric property ID.
+3. Supply `NEXT_PUBLIC_GA_MEASUREMENT_ID=G-XXXXXXXXXX` in the *build environment* used by the site deployment, or in a local `.env.local` (never commit an actual ID unless you intend it to be public). Build again using `npm run build:release`, then publish the resulting `out/`. Changing an environment variable without rebuilding a static export will not activate tracking.
+4. In a fresh browser, accept analytics consent; check GA4 Realtime for a `page_view`. Click a WhatsApp link or a telephone link and check for `whatsapp_click` or `phone_click`. The form emits `whatsapp_enquiry_prepared` when a valid WhatsApp enquiry is prepared; this is **not** a confirmed customer order and the event carries no form fields.
+5. Decline analytics and verify in browser developer tools that no Google Analytics script or analytics network request is made. Revisit `/privacy` to change analytics preferences.
+
+Analytics remains completely inactive if the Measurement ID is empty or invalid. No form data or personal identifiers are sent in event parameters. Consent is stored locally in the visitor's browser. This tracks only opted-in browsers, so figures undercount total site traffic; ads and remarketing are not enabled. Google Search Console (free) separately reports Google search visibility, **not** total website visits. For monthly management reporting, use free GA4 acquisition, engagement, pages and events reports; add order-success tracking later only if an order system can verify completed orders.
