@@ -75,7 +75,8 @@ export default function OrderDialog({ open, onClose, notice, initialProduct }: P
         const today=localToday(); setMinimumDate(today);
         if(selectedDate && selectedDate<today){const input=event.currentTarget.elements.namedItem('date') as HTMLInputElement; input.setCustomValidity('Choose today or a future date.'); input.reportValidity(); return;}
         for (const field of ['name','area','company','equipment']) { const input=event.currentTarget.elements.namedItem(field) as HTMLInputElement | null; if(input?.required && !input.value.trim()) { input.setCustomValidity('Please enter a value.'); input.reportValidity(); return; } } 
-        const unit=bags?'bags (30 × 500ml)':item.startsWith('Empty')?'empty 19L bottles':'19L refills';
+        const single=Number(data.get('quantity'))===1;
+        const unit=bags?(single?'bag (30 × 500ml)':'bags (30 × 500ml)'):item.startsWith('Empty')?(single?'empty 19L bottle':'empty 19L bottles'):(single?'19L refill':'19L refills');
         const line=(key:string,label:string)=>{
           const value=String(data.get(key)||'').trim();
           return value?label+': '+(key==='referral'?value.toUpperCase():value):'';
