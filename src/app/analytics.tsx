@@ -30,6 +30,26 @@ function pageParameters(pathname:string){
   };
 }
 
+// Read only after consent. No raw URLs, campaign strings or conversation IDs go to GA.
+function assistantAttribution(){
+  const providers=new Map([
+    ['chatgpt.com','chatgpt.com'],['chat.openai.com','chatgpt.com'],
+    ['claude.ai','claude.ai'],['gemini.google.com','gemini.google.com'],
+    ['copilot.microsoft.com','copilot.microsoft.com'],
+    ['perplexity.ai','perplexity.ai'],['www.perplexity.ai','perplexity.ai']
+  ]);
+  try {
+    const query=new URLSearchParams(window.location.search);
+    const tag=query.get('utm_source')?.toLowerCase();
+    const host=document.referrer ? new URL(document.referrer).hostname : '';
+    const source=providers.get(tag || host);
+    if(source && (!query.has('utm_medium') || query.get('utm_medium')==='referral')){
+      return {campaign_source:source,campaign_medium:'referral'};
+    }
+  }catch{/* Unrecognised referrals remain unlabelled. */}
+  return {};
+}
+
 function startAnalytics(){
   if(!ENABLED || typeof window==='undefined' || document.getElementById('paaks-ga4-tag')) return;
   window.dataLayer=window.dataLayer||[];
@@ -39,6 +59,7 @@ function startAnalytics(){
   window.gtag('consent','update',{analytics_storage:'granted'});
   window.gtag('set',pageParameters(window.location.pathname));
   window.gtag('config',ID,{
+    ...assistantAttribution(),
     // Page views are owned by the consent/route effect below. GA4's separate
     // enhanced-measurement history page views must also be switched off.
     send_page_view:false,
@@ -130,7 +151,7 @@ export default function Analytics(){
   return <>
     {choice===null && <aside aria-label="Optional website analytics" role="region" style={{position:'fixed',bottom:14,left:14,right:14,maxWidth:560,zIndex:1000,padding:'16px 20px',background:'#fff',color:'#0b2454',border:'1px solid #a9bed6',borderRadius:12,boxShadow:'0 8px 28px #0003',fontSize:14}}>
       <strong>Help us improve the PAAKS website</strong>
-      <p style={{margin:'8px 0'}}>With your permission, we use Google Analytics to measure visits and clicks on our contact buttons. We do not send your order form details to analytics. <a href="/privacy">Privacy details</a>.</p>
+      <p style={{margin:'8px 0'}}>With your permission, we use Google Analytics to measure visits, recognised AI referral sources and clicks on our contact buttons. We do not send your order form details to analytics. <a href="/privacy">Privacy details</a>.</p>
       <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
         <button type="button" onClick={()=>save('accepted')} style={{padding:'9px 18px',background:'#124bdc',border:0,color:'#fff',borderRadius:8,cursor:'pointer'}}>Allow analytics</button>
         <button type="button" onClick={()=>save('declined')} style={{padding:'9px 18px',background:'#eef2f6',border:'1px solid #a9bed6',borderRadius:8,cursor:'pointer'}}>Decline</button>
