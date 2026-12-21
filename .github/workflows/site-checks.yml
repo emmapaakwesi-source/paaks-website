@@ -5,6 +5,9 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      NEXT_PUBLIC_GA_MEASUREMENT_ID: G-LHG0RWV5QK
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -12,6 +15,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Check analytics consent and page views without network requests
+        run: node scripts/check-analytics.mjs
       - run: npm run build:release
       - name: Check homepage layout and enquiries
         run: |
@@ -126,7 +131,7 @@ jobs:
         run: |
           test -s out/index.html
           node -e "const s=require('./.openai/hosting.json'); if(s.project_id!=='appgprj_6ac7ed2670c881919c44256e00cb4a0f' || s.static.directory!=='out')process.exit(1)"
-          if grep -rFq 'G-LHG0RWV5QK' out/_next/static; then exit 1; fi
+          grep -rFq 'G-LHG0RWV5QK' out/_next/static
           test ! -f netlify.toml
           test ! -f out/_headers
           tar -cf paaks-sites.tar .openai/hosting.json out
