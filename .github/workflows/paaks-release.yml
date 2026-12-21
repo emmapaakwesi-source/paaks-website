@@ -1,7 +1,7 @@
 name: PAAKS website release checks
 on:
   push:
-    branches: [main]
+    branches: [main, release/paaks-sites-design]
   workflow_dispatch:
 permissions:
   contents: read
@@ -11,7 +11,7 @@ jobs:
     timeout-minutes: 15
     env:
       NEXT_TELEMETRY_DISABLED: "1"
-      NEXT_PUBLIC_GA_MEASUREMENT_ID: G-LHG0RWV5QK
+      NEXT_PUBLIC_GA_MEASUREMENT_ID: disabled
     steps:
       - uses: actions/checkout@v4
         with:
@@ -25,8 +25,7 @@ jobs:
       - name: Check production tracking configuration
         run: |
           test -s out/index.html
-          grep -rFq "$NEXT_PUBLIC_GA_MEASUREMENT_ID" out/_next/static
-          grep -rFq "paaks-analytics-consent-v1" out/_next/static
+          if grep -rFq 'G-LHG0RWV5QK' out/_next/static; then exit 1; fi
       - uses: actions/upload-artifact@v4
         with:
           name: paaks-release
