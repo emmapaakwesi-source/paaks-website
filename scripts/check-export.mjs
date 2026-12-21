@@ -2,7 +2,14 @@ import {readdirSync,readFileSync,existsSync,statSync} from 'node:fs';
 import {join,resolve} from 'node:path';
 const root=resolve('out');const walk=p=>readdirSync(p).flatMap(n=>{const f=join(p,n);return statSync(f).isDirectory()?walk(f):[f]});
 const pages=walk(root).filter(p=>p.endsWith('.html')&&!p.includes('404'));let failures=[];let count=0;
-for(const page of pages){const html=readFileSync(page,'utf8');const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);if(new Set(ids).size!==ids.length)failures.push(`${page}: duplicate ID`);
+const titles=new Set(),descriptions=new Set();
+for(const page of pages){const html=readFileSync(page,'utf8');const title=html.match(/<title>([^<]+)<\/title>/)?.[1];
+const description=html.match(/<meta name="description" content="([^"]+)"/)?.[1];
+if(!description||descriptions.has(description)||titles.has(title))failures.push(page+': duplicate title or missing/duplicate description');
+titles.add(title);descriptions.add(description);
+if(!html.slice(0,1024).includes('<meta charset="utf-8">'))failures.push(page+': missing early charset');
+for(const match of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g))JSON.parse(match[1]);
+const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);if(new Set(ids).size!==ids.length)failures.push(`${page}: duplicate ID`);
 if(!/<h1\b/.test(html))failures.push(`${page}: missing main heading`);
 if(!/<title>[^<]+<\/title>/.test(html))failures.push(`${page}: missing title`);
 for(const image of html.matchAll(/<img\b[^>]*>/g)){if(!/\balt="[^"]*"/.test(image[0]))failures.push(`${page}: missing image alt`);for(const variant of (image[0].match(/srcSet="([^"]+)"/i)?.[1]||'').split(',')){const url=variant.trim().split(/\s+/)[0];if(url.startsWith('/')&&!existsSync(join(root,url)))failures.push(`${page}: missing responsive image ${url}`);}}
