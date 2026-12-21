@@ -103,3 +103,13 @@
  .paaks-home .service-card{padding:18px}
  .paaks-home .section-heading{margin-bottom:20px}
 }
+
+.order-dialog .order-extra{border:1px solid #c6dcef;background:#f4faff;border-radius:12px;min-width:0;padding:0 12px}
+.order-extra summary{cursor:pointer;color:#094ea5;font-weight:700;font-size:14px;padding:14px 0}
+.order-dialog .order-extra[open]{padding-bottom:12px}
+.order-dialog .order-extra label{margin-top:8px}
+.order-dialog .order-extra p{font-size:14px;margin:8px 0 12px}
+.order-dialog .order-extra button:disabled{opacity:.55;cursor:default}
+.order-dialog form>*{min-width:0}
+.order-dialog .form-row>*{min-width:0}
+@media(max-width:540px){.order-dialog form input,.order-dialog form select,.order-dialog form textarea{font-size:16px;min-width:0;max-width:100%}.order-dialog .form-row{grid-template-columns:minmax(0,1fr)}}
