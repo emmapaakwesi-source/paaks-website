@@ -121,3 +121,18 @@ jobs:
           name: homepage-audit
           path: homepage-audit/
           retention-days: 7
+
+      - name: Validate and package existing ChatGPT Sites release
+        run: |
+          test -s out/index.html
+          node -e "const s=require('./.openai/hosting.json'); if(s.project_id!=='appgprj_6ac7ed2670c881919c44256e00cb4a0f' || s.static.directory!=='out')process.exit(1)"
+          if grep -rFq 'G-LHG0RWV5QK' out/_next/static; then exit 1; fi
+          test ! -f netlify.toml
+          test ! -f out/_headers
+          tar -cf paaks-sites.tar .openai/hosting.json out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: paaks-sites-release
+          path: paaks-sites.tar
+          retention-days: 14
+          if-no-files-found: error
