@@ -16,14 +16,15 @@ jobs:
       - name: Check homepage layout and enquiries
         run: |
           npm install --prefix "$RUNNER_TEMP/ui" playwright@1.56.1
-          "$RUNNER_TEMP/ui/node_modules/.bin/playwright" install chromium
+          google-chrome --version
+          mkdir homepage-audit
           python3 -m http.server 8091 --directory out >/dev/null 2>&1 &
           export NODE_PATH="$RUNNER_TEMP/ui/node_modules"
           node <<'JS'
           const { chromium } = require('playwright')
           const assert = require('node:assert/strict')
           ;(async()=>{
-            const browser = await chromium.launch()
+            const browser = await chromium.launch({channel:'chrome'})
             try {
               for(const width of [320,390,768,944,1440]){
                 const page = await browser.newPage({viewport:{width,height:844}})
@@ -38,6 +39,7 @@ jobs:
                   logos:document.querySelector('#trusted-title').getBoundingClientRect().top
                 }))
                 console.log('METRICS',JSON.stringify(metrics))
+                await page.screenshot({path:'homepage-audit/home-'+width+'.png',fullPage:true})
                 assert(metrics.scroll<=width)
                 if(width<=390)assert(metrics.bottle<=300 && metrics.products<1000 && metrics.height<11000)
                 for(const [name,value] of [['Order water','19L dispenser refill'],['Get a corporate quote','Corporate supply'],['Order sachet water','500ml sachet water (bags)'],['Arrange a refill','19L dispenser refill'],['Start an order','19L dispenser refill']]){
@@ -53,3 +55,9 @@ jobs:
             }finally{await browser.close()}
           })().catch(e=>{console.error(e);process.exitCode=1})
           JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: homepage-audit
+          path: homepage-audit/
+          retention-days: 7
