@@ -49,6 +49,17 @@ jobs:
                   await page.keyboard.press('Escape')
                   await page.locator('dialog[open]').waitFor({state:'hidden',timeout:2000})
                 }
+                await page.goto('http://127.0.0.1:8091/products.html#refill-plans',{waitUntil:'networkidle'})
+                const plans=page.locator('#refill-plans')
+                assert.equal(await plans.locator('article').count(),3)
+                assert(!/GH₵|GHS|₵/i.test(await plans.innerText()))
+                for(const tier of ['Essential','Plus','Premium']){
+                  const target=new URL(await plans.getByRole('link',{name:'Get '+tier+' price'}).getAttribute('href',{timeout:2500}))
+                  assert.equal(target.origin,'https://wa.me')
+                  assert(target.searchParams.get('text').includes(tier))
+                }
+                assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+                await page.screenshot({path:'homepage-audit/plans-'+width+'.png'})
                 assert.deepEqual(errors,[])
                 await page.close()
               }
