@@ -12,12 +12,12 @@ export default function OrderDialog({ open, onClose, notice, initialProduct }: P
   const [prepared, setPrepared] = useState('');
   const [copyStatus, setCopyStatus] = useState('');
   const dialog = useRef<HTMLDialogElement>(null);
-  const [product, setProduct] = useState('19L dispenser refill');
+  const [product, setProduct] = useState(initialProduct || '19L dispenser refill');
   const [supplyProduct, setSupplyProduct] = useState('19L dispenser refills');
   const clearPrepared = () => { setPrepared(''); setCopyStatus(''); };
   const clearValidity = () => { form.current?.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input,textarea').forEach(input => input.setCustomValidity('')); };
   useEffect(() => { clearValidity(); form.current?.querySelector('textarea')?.setCustomValidity(''); clearPrepared(); }, [product, supplyProduct]);
-  useEffect(() => { if (open) { setMinimumDate(localToday()); form.current?.reset(); clearValidity(); clearPrepared(); setSupplyProduct('19L dispenser refills'); if (!notice && initialProduct) setProduct(initialProduct); } }, [open, notice, initialProduct]);
+  useEffect(() => { if (open) { setMinimumDate(localToday()); form.current?.reset(); if (initialProduct && !notice && form.current) { const field = form.current.querySelector<HTMLSelectElement>('select[name="product"]'); if (field) field.value = initialProduct; } clearValidity(); clearPrepared(); setSupplyProduct('19L dispenser refills'); if (!notice && initialProduct) setProduct(initialProduct); } }, [open, notice, initialProduct]);
   useEffect(() => {
     const element = dialog.current;
     if (!element) return;
