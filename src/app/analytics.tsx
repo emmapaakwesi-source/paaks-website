@@ -2,8 +2,9 @@
 import {useEffect,useState} from 'react';
 import {usePathname} from 'next/navigation';
 
-const ID=process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || '';
-const ENABLED=/^G-[A-Z0-9]+$/i.test(ID);
+const ID=process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ?? 'G-LHG0RWV5QK';
+const ENABLED=/^G-[A-Z0-9]+$/i.test(ID) && typeof window!=='undefined' &&
+  ['paakspurifiedwater.com','www.paakspurifiedwater.com'].includes(window.location.hostname);
 const KEY='paaks-analytics-consent-v1';
 type Choice='accepted'|'declined'|null;
 
@@ -17,7 +18,7 @@ declare global {
 function startAnalytics(){
   if(!ENABLED || typeof window==='undefined' || document.getElementById('paaks-ga4-tag')) return;
   window.dataLayer=window.dataLayer||[];
-  window.gtag=(...args:unknown[])=>{window.dataLayer?.push(args);};
+  window.gtag=function(){window.dataLayer?.push(arguments);};
   window.gtag('consent','default',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
   window.gtag('js',new Date());
   window.gtag('consent','update',{analytics_storage:'granted'});
@@ -63,7 +64,7 @@ export default function Analytics(){
     };
     const submit=(e:Event)=>{
       const form=e.target as HTMLFormElement|null;
-      if(form?.closest('dialog.order-dialog')) trackSiteEvent('whatsapp_enquiry_prepared',{page_path:window.location.pathname});
+      if(form?.closest('dialog.order-dialog') && form.matches(':valid')) trackSiteEvent('whatsapp_enquiry_prepared',{page_path:window.location.pathname});
     };
     document.addEventListener('click',click);
     document.addEventListener('submit',submit);
@@ -71,7 +72,17 @@ export default function Analytics(){
   },[choice]);
   if(!ENABLED || !ready) return null;
   const save=(next:Exclude<Choice,null>)=>{
-    try{window.localStorage.setItem(KEY,next);}catch{/* Do not track without a stored choice. */}
+    try{
+      window.localStorage.setItem(KEY,next);
+      if(window.localStorage.getItem(KEY)!==next) throw new Error('Consent unavailable');
+    }catch{
+      setChoice('declined');
+      if(document.getElementById('paaks-ga4-tag')){
+        window.gtag?.('consent','update',{analytics_storage:'denied'});
+        (window as unknown as Record<string,unknown>)['ga-disable-'+ID]=true;
+      }
+      return;
+    }
     if(next==='accepted'){setChoice(next);startAnalytics();}
     else {
       window.gtag?.('consent','update',{analytics_storage:'denied'});
