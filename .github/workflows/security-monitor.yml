@@ -1,0 +1,26 @@
+name: Website security monitor
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '15 5 * * *'
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  dependencies:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: npm audit --package-lock-only --ignore-scripts --audit-level=moderate
+  hosting:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: node scripts/check-hosting.mjs
