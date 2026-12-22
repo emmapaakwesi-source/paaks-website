@@ -17,6 +17,8 @@ jobs:
           persist-credentials: false
       - run: npm audit --package-lock-only --ignore-scripts --audit-level=moderate
   hosting:
+    # Production reflects the host configuration, independent of candidate code.
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
