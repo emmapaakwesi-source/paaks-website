@@ -1,0 +1,9 @@
+https://paakspurifiedwater.com/*
+  Strict-Transport-Security: max-age=300
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+
+https://www.paakspurifiedwater.com/*
+  Strict-Transport-Security: max-age=300
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN

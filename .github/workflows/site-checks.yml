@@ -133,7 +133,9 @@ jobs:
           node -e "const s=require('./.openai/hosting.json'); if(s.project_id!=='appgprj_6ac7ed2670c881919c44256e00cb4a0f' || s.static.directory!=='out')process.exit(1)"
           grep -rFq 'G-LHG0RWV5QK' out/_next/static
           test ! -f netlify.toml
-          test ! -f out/_headers
+          test -s out/_headers
+          cmp public/_headers out/_headers
+          node scripts/check-security.mjs
           tar -cf paaks-sites.tar .openai/hosting.json out
       - uses: actions/upload-artifact@v4
         with:

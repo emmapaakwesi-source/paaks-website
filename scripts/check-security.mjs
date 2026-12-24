@@ -3,6 +3,15 @@ import {join} from 'node:path';
 import {createHash} from 'node:crypto';
 const walk=p=>readdirSync(p).flatMap(n=>{const f=join(p,n);return statSync(f).isDirectory()?walk(f):[f]});
 const errors=[];const files=walk('out');
+// Require the reviewed host-specific policies in the release artifact.
+const headerRules=readFileSync('out/_headers','utf8').replace(/\r\n/g,'\n').trim();
+const requiredRules=['paakspurifiedwater.com','www.paakspurifiedwater.com'].map(host=>[
+  'https://'+host+'/*',
+  '  Strict-Transport-Security: max-age=300',
+  '  X-Content-Type-Options: nosniff',
+  '  X-Frame-Options: SAMEORIGIN',
+].join('\n')).join('\n\n');
+if(headerRules!==requiredRules)errors.push('Unexpected website response-header policy');
 if(!files.some(f=>f.endsWith('.html')))errors.push('No HTML pages to check');
 for(const file of files){if(file.endsWith('.map'))errors.push(`${file}: published source map`);if(file.endsWith('.txt')&&!file.endsWith('/robots.txt'))errors.push(`${file}: unused text page payload published`);if(file.endsWith('.md'))errors.push(`${file}: internal markdown published`);if(!file.endsWith('.html'))continue;
 const html=readFileSync(file,'utf8');const policy=html.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)"/)?.[1];
