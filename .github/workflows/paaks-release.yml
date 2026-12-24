@@ -28,7 +28,7 @@ jobs:
         run: |
           test -s out/index.html
           grep -rFq 'G-LHG0RWV5QK' out/_next/static
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: paaks-release
           path: out/
