@@ -137,9 +137,15 @@ jobs:
           cmp public/_headers out/_headers
           node scripts/check-security.mjs
           tar -cf paaks-sites.tar .openai/hosting.json out
+      - name: Verify isolated website restore and record checksum
+        run: |
+          python3 scripts/check-restore.py paaks-sites.tar
+          sha256sum paaks-sites.tar > paaks-sites.tar.sha256
       - uses: actions/upload-artifact@v4
         with:
           name: paaks-sites-release
-          path: paaks-sites.tar
+          path: |
+            paaks-sites.tar
+            paaks-sites.tar.sha256
           retention-days: 14
           if-no-files-found: error
