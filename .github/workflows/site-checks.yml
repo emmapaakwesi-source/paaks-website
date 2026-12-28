@@ -120,7 +120,7 @@ jobs:
             }finally{await browser.close()}
           })().catch(e=>{console.error(e);process.exitCode=1})
           JS
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: homepage-audit
@@ -141,7 +141,7 @@ jobs:
         run: |
           python3 scripts/check-restore.py paaks-sites.tar
           sha256sum paaks-sites.tar > paaks-sites.tar.sha256
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: paaks-sites-release
           path: |
