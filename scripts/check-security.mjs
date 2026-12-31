@@ -13,7 +13,8 @@ const requiredRules=['paakspurifiedwater.com','www.paakspurifiedwater.com'].map(
 ].join('\n')).join('\n\n');
 if(headerRules!==requiredRules)errors.push('Unexpected website response-header policy');
 if(!files.some(f=>f.endsWith('.html')))errors.push('No HTML pages to check');
-for(const file of files){if(file.endsWith('.map'))errors.push(`${file}: published source map`);if(file.endsWith('.txt')&&!file.endsWith('/robots.txt'))errors.push(`${file}: unused text page payload published`);if(file.endsWith('.md'))errors.push(`${file}: internal markdown published`);if(!file.endsWith('.html'))continue;
+const publicRobotsFile=join('out','robots.txt');
+for(const file of files){if(file.endsWith('.map'))errors.push(`${file}: published source map`);if(file.endsWith('.txt')&&file!==publicRobotsFile)errors.push(`${file}: unused text page payload published`);if(file.endsWith('.md'))errors.push(`${file}: internal markdown published`);if(!file.endsWith('.html'))continue;
 const html=readFileSync(file,'utf8');const policy=html.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)"/)?.[1];
 if(!policy||!policy.includes("object-src 'none'")||!policy.includes("base-uri 'none'"))errors.push(`${file}: missing page CSP`);
 const scriptRule=policy?.split(';').find(x=>x.trim().startsWith('script-src '))||'';if(scriptRule.includes('unsafe-inline')||scriptRule.includes('unsafe-eval'))errors.push(`${file}: unsafe script policy`);
